@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react';
 import { lazy, Suspense } from 'react';
 import { ClientOnly } from 'remix-utils/client-only';
+import { UserMenu } from './UserMenu';
 import { transcriptModule } from '~/components/chat/load-transcript';
 import { ChatDescription } from '~/lib/persistence/ChatDescription.client';
 import { chatStore } from '~/lib/stores/chat';
@@ -16,7 +17,7 @@ export function Header() {
 
   return (
     <header
-      className={classNames('flex items-center px-4 border-b h-[var(--header-height)]', {
+      className={classNames('relative flex items-center px-4 border-b h-[var(--header-height)]', {
         'border-transparent': !chat.started,
         'border-bolt-elements-borderColor': chat.started,
       })}
@@ -45,6 +46,7 @@ export function Header() {
           )}
         </>
       )}
+      <UserMenu />
     </header>
   );
 }

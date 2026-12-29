@@ -32,6 +32,7 @@ const LazyWorkbench = lazy(() =>
 import { StickToBottom, useStickToBottomContext } from '~/lib/hooks';
 import type { ModelInfo } from '~/lib/modules/llm/types';
 import { expoUrlAtom } from '~/lib/stores/qrCodeStore';
+import { viewerStore } from '~/lib/stores/viewer';
 import { workbenchStore } from '~/lib/stores/workbench';
 import type { ActionAlert, DeployAlert, LlmErrorAlertType } from '~/types/actions';
 import type { ProgressAnnotation } from '~/types/context';
@@ -160,6 +161,7 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
     const [isModelLoading, setIsModelLoading] = useState<string | undefined>('all');
 
     const expoUrl = useStore(expoUrlAtom);
+    const viewer = useStore(viewerStore);
     const showWorkbench = useStore(workbenchStore.showWorkbench);
     const workbenchHasContent = useStore(hasWorkbenchContent);
     const [requestedWorkbench, setRequestedWorkbench] = useState(false);
@@ -413,13 +415,24 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
         <div className="flex flex-col lg:flex-row overflow-y-auto w-full h-full">
           <div className={classNames(styles.Chat, 'flex flex-col flex-grow lg:min-w-[var(--chat-min-width)] h-full')}>
             {!chatStarted && (
-              <div id="intro" className="mt-[16vh] max-w-2xl mx-auto text-center px-4 lg:px-0">
-                <h1 className="text-3xl lg:text-6xl font-bold text-bolt-elements-textPrimary mb-4 animate-fade-in">
-                  Build web apps with AI
+              <div id="intro" className="relative mt-[14vh] max-w-3xl mx-auto text-center px-4 lg:px-0">
+                <h1 className="text-3xl lg:text-5xl font-bold tracking-tight text-bolt-elements-textPrimary mb-3 animate-fade-in">
+                  What do you want to build{viewer ? `, ${viewer.name.split(' ')[0]}` : ''}?
                 </h1>
-                <p className="text-md lg:text-xl mb-8 text-bolt-elements-textSecondary animate-fade-in animation-delay-200">
-                  Start a new app or import an existing project and ask Bolt for help.
+                <p className="text-md lg:text-lg mb-4 text-bolt-elements-textSecondary animate-fade-in animation-delay-200">
+                  Describe your app or website and watch the AI build it.
                 </p>
+                {viewer && viewer.providers.length === 0 && (
+                  <p role="alert" className="mb-2 text-sm text-amber-500">
+                    {viewer.isAdmin ? (
+                      <a href="/admin" className="underline">
+                        Add an LLM API key in the admin dashboard to start building.
+                      </a>
+                    ) : (
+                      'The AI is not set up yet. Ask your admin to add a model key.'
+                    )}
+                  </p>
+                )}
               </div>
             )}
             <StickToBottom

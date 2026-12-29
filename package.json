@@ -141,6 +141,7 @@
     "nanostores": "^1.5.5",
     "ollama-ai-provider-v2": "4.1.0",
     "path-browserify": "^1.0.1",
+    "postgres": "^4.4.0",
     "react": "^19.3.1",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",

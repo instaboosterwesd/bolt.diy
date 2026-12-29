@@ -3,8 +3,7 @@ import { ClientOnly } from 'remix-utils/client-only';
 import { BaseChat } from '~/components/chat/BaseChat';
 import { Chat } from '~/components/chat/Chat.client';
 import { Header } from '~/components/header/Header';
-import { FirstRunOnboarding } from '~/components/onboarding/FirstRunOnboarding';
-import BackgroundRays from '~/components/ui/BackgroundRays';
+import { HomeGlow } from '~/components/ui/HomeGlow';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Bolt' }, { name: 'description', content: 'Build web apps or edit an existing project with Bolt.' }];
@@ -19,10 +18,9 @@ export const meta: MetaFunction = () => {
 export default function Index() {
   return (
     <div className="flex flex-col h-full w-full bg-bolt-elements-background-depth-1">
-      <BackgroundRays />
+      <HomeGlow />
       <Header />
       <ClientOnly fallback={<BaseChat />}>{() => <Chat />}</ClientOnly>
-      <FirstRunOnboarding />
     </div>
   );
 }

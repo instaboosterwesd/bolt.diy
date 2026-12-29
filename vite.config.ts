@@ -16,6 +16,9 @@ const ReactCompilerConfig = {
  */
 process.env.CLOUDFLARE_CF_FETCH_ENABLED ??= 'false';
 
+// DATABASE_URL and ADMIN_PASSWORD are set on the host, so hand them to the Worker.
+process.env.CLOUDFLARE_INCLUDE_PROCESS_ENV ??= 'true';
+
 // Load environment variables without duplicate loading or console noise
 dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 
@@ -30,6 +33,7 @@ export default defineConfig((config) => {
     server: {
       // Worker scripts need the same embedder policy as the app document.
       headers: { 'Cross-Origin-Embedder-Policy': 'credentialless' },
+
       // Warm up frequently used dependencies
       warmup: {
         clientFiles: [
@@ -39,6 +43,7 @@ export default defineConfig((config) => {
           './app/components/chat/BaseChat.tsx',
         ],
       },
+
       // Optimize HMR
       hmr: {
         overlay: true,
@@ -49,6 +54,7 @@ export default defineConfig((config) => {
     },
     build: {
       target: 'esnext',
+
       // Optimize chunk splitting for better caching
       rollupOptions: {
         output: {
@@ -82,8 +88,10 @@ export default defineConfig((config) => {
           },
         },
       },
+
       // Increase chunk size warning limit (these are chunked appropriately)
       chunkSizeWarningLimit: 1000,
+
       // Enable CSS code splitting
       cssCodeSplit: true,
     },
