@@ -142,10 +142,15 @@ function OpenControlPanel({ onClose, initialTab, onOpenDocs }: Omit<ControlPanel
       return [];
     }
 
+    // Model providers and MCP servers are managed by the admin.
     return userTabs
       .filter(
         (tab) =>
-          tab?.id && tab.visible && tab.window === 'user' && (tab.id !== 'notifications' || notificationsEnabled),
+          tab?.id &&
+          tab.visible &&
+          tab.window === 'user' &&
+          !['cloud-providers', 'local-providers', 'mcp'].includes(tab.id) &&
+          (tab.id !== 'notifications' || notificationsEnabled),
       )
       .sort((a, b) => a.order - b.order);
   }, [userTabs, notificationsEnabled]);

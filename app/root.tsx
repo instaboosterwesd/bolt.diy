@@ -1,7 +1,16 @@
 import { useStore } from '@nanostores/react';
 import tailwindReset from '@unocss/reset/tailwind-compat.css?url';
 import { useEffect } from 'react';
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, type LinksFunction } from 'react-router';
+import {
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useLoaderData,
+  type LinksFunction,
+  type LoaderFunctionArgs,
+} from 'react-router';
 import { cssTransition, ToastContainer } from 'react-toastify';
 
 import reactToastifyStyles from 'react-toastify/dist/ReactToastify.css?url';
@@ -44,6 +53,19 @@ export const links: LinksFunction = () => [
   },
 ];
 
+export async function loader({ request, context }: LoaderFunctionArgs) {
+  const env = context.cloudflare?.env;
+  const { user, isAdmin } = await getViewer(env, request);
+
+  if (!user && !isAdmin) {
+    return { viewer: null };
+  }
+
+  const providers = (await listLlmKeys(env)).map((key) => key.provider);
+
+  return { viewer: { name: user?.name ?? 'Admin', isAdmin, providers } };
+}
+
 const inlineThemeCode = stripIndents`
   setTutorialKitTheme();
 
@@ -60,7 +82,7 @@ const inlineThemeCode = stripIndents`
     let colorTheme = localStorage.getItem('bolt_theme');
 
     if (!colorTheme) {
-      colorTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark-dracula' : 'light';
+      colorTheme = 'dark-dracula';
     }
 
     const mode = colorTheme === 'dark' || colorTheme.startsWith('dark-') ? 'dark' : 'light';
@@ -141,15 +163,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 import { PerformanceMonitor } from './components/debug/PerformanceMonitor';
+import { getViewer } from './lib/.server/auth/auth';
+import { listLlmKeys } from './lib/.server/auth/llm-keys';
 import { journeys, observeWebVitals } from './lib/performance/metrics';
 import { prebootWebContainer } from './lib/performance/webcontainer-optimizer';
 import { logStore } from './lib/stores/logs';
 import { themeStore } from './lib/stores/theme';
+import { applyViewer } from './lib/stores/viewer';
 import globalStyles from './styles/index.scss?url';
 import { stripIndents } from './utils/stripIndent';
 
 export default function App() {
   const theme = useStore(themeStore);
+
+  const { viewer } = useLoaderData<typeof loader>();
+
+  // Applied during render so the chat reads the right provider when it first mounts.
+  if (viewer && typeof window !== 'undefined') {
+    applyViewer(viewer);
+  }
 
   useEffect(() => {
     // Mark app launch start
